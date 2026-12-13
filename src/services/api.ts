@@ -108,6 +108,40 @@ export async function login(
 }
 
 
+export async function consumeFirstAccessInvitation(
+  token: string,
+  newPassword: string
+): Promise<{ ok: boolean; user_id: number }> {
+  const response = await fetch(
+    `${BASE_URL}/auth/erp-first-access/consume`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        token,
+        new_password: newPassword
+      })
+    }
+  );
+
+  if (!response.ok) {
+    const body = await response
+      .json()
+      .catch(() => ({}));
+
+    throw new Error(
+      typeof body.detail === 'string'
+        ? body.detail
+        : 'Este convite não pode mais ser utilizado.'
+    );
+  }
+
+  return response.json();
+}
+
+
 export async function logout() {
   await AsyncStorage.removeItem(TOKEN_KEY);
   await AsyncStorage.removeItem(BRANDING_KEY);
